@@ -1,0 +1,172 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+
+/* Class-based dark mode: toggled via `.dark` on <html>, not prefers-color-scheme */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ============================================
+   DESIGN TOKENS — light (default) & dark values
+   Defined as raw CSS variables so they can flip
+   between themes; mapped into Tailwind via @theme inline.
+   ============================================ */
+:root {
+  --bg-base: #f7f8f9;
+  --bg-surface: #ffffff;
+  --bg-elevated: #ffffff;
+  --bg-overlay: #eef1f2;
+
+  --border: #e2e6e8;
+  --border-subtle: #eef1f2;
+
+  --text-primary: #12181b;
+  --text-secondary: #566065;
+  --text-muted: #8a959b;
+
+  --accent: #0e97be;
+  --accent-hover: #4cc9f0;
+  --accent-light: rgba(76, 201, 240, 0.14);
+  --accent-border: rgba(76, 201, 240, 0.45);
+
+  --amber: #d98a1f;
+
+  --danger: #dc4a43;
+  --danger-light: rgba(232, 97, 90, 0.14);
+
+  --success: #16a46b;
+
+  color-scheme: light;
+}
+
+.dark {
+  --bg-base: #0f1214;
+  --bg-surface: #171b1e;
+  --bg-elevated: #1d2226;
+  --bg-overlay: #21262a;
+
+  --border: #262c30;
+  --border-subtle: #1d2226;
+
+  --text-primary: #edeef0;
+  --text-secondary: #838d93;
+  --text-muted: #545c61;
+
+  --accent: #4cc9f0;
+  --accent-hover: #6fd6f5;
+  --accent-light: rgba(76, 201, 240, 0.12);
+  --accent-border: rgba(76, 201, 240, 0.4);
+
+  --amber: #f4a63d;
+
+  --danger: #e8615a;
+  --danger-light: rgba(232, 97, 90, 0.15);
+
+  --success: #3ecf8e;
+
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg-base: var(--bg-base);
+  --color-bg-surface: var(--bg-surface);
+  --color-bg-elevated: var(--bg-elevated);
+  --color-bg-overlay: var(--bg-overlay);
+
+  --color-border: var(--border);
+  --color-border-subtle: var(--border-subtle);
+
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-light: var(--accent-light);
+  --color-accent-border: var(--accent-border);
+
+  --color-amber: var(--amber);
+
+  --color-danger: var(--danger);
+  --color-danger-light: var(--danger-light);
+
+  --color-success: var(--success);
+
+  /* Fonts */
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Shadows */
+  --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.4);
+  --shadow-modal: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+
+/* ============================================
+   BASE RESET & GLOBALS
+   ============================================ */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-family: 'Inter', system-ui, sans-serif;
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100svh;
+  line-height: 1.6;
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+}
+
+#root {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Smooth theme switching */
+body,
+body *:not(svg):not(path) {
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+/* ============================================
+   SCROLLBAR STYLING
+   ============================================ */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-surface);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+}
+
+/* ============================================
+   FOCUS STYLES
+   ============================================ */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ============================================
+   UTILITY — Smooth transitions
+   ============================================ */
+.transition-base {
+  transition: all 0.2s ease;
+}
