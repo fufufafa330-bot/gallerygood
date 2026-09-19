@@ -2,15 +2,28 @@ import { useEffect, useState } from 'react'
 import { Image, Play, Trash2, Maximize2 } from 'lucide-react'
 import { format } from '../utils'
 
-export default function MediaCard({ item, albums = [], getSignedUrl, onDelete, onOpen, onAssign }) {
+export default function MediaCard({ item, albums = [], getMediaPreview, onDelete, onOpen, onAssign }) {
   const [url, setUrl] = useState(item.signedUrl || '')
-  useEffect(() => { if (!url && item.file_url) getSignedUrl(item.file_url).then(setUrl).catch(() => {}) }, [getSignedUrl, item.file_url, url])
+  const [previewUrl, setPreviewUrl] = useState('')
+  const [previewFailed, setPreviewFailed] = useState(false)
   const isVideo = item.media_type === 'video'
+
+  useEffect(() => {
+    let active = true
+    if (item.signedUrl) setUrl(item.signedUrl)
+    if (!item.file_url) return undefined
+    getMediaPreview(item).then(({ mediaUrl, previewUrl: nextPreviewUrl }) => {
+      if (!active) return
+      setUrl(mediaUrl)
+      setPreviewUrl(nextPreviewUrl)
+    }).catch(() => { if (active) setPreviewFailed(true) })
+    return () => { active = false }
+  }, [getMediaPreview, item])
   return (
     <article className="media-card" tabIndex="0">
       {isVideo
-        ? (url ? <video className="media-card-media" src={url} muted preload="metadata" playsInline /> : <div className="video-placeholder"><Play size={32} /></div>)
-        : (url ? <img className="media-card-media" src={url} alt={item.title || 'Gallery media'} loading="lazy" /> : <div className="video-placeholder"><Image size={32} /></div>)}
+        ? (previewUrl ? <img className="media-card-media" src={previewUrl} alt={item.title || 'Video thumbnail'} loading="lazy" /> : (previewFailed && url ? <video className="media-card-media" src={url} muted preload="metadata" playsInline /> : <div className="video-placeholder"><Play size={32} /></div>))
+        : (previewUrl ? <img className="media-card-media" src={previewUrl} alt={item.title || 'Gallery media'} loading="lazy" /> : <div className="video-placeholder"><Image size={32} /></div>)}
       <div className="media-overlay">
         <div className="media-title">{item.title || 'Untitled capture'}</div>
         <div className="media-meta">
