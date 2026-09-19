@@ -1,5 +1,6 @@
 import { useState, useEffect, useContext, createContext, useCallback } from 'react'
 import { supabase } from '../lib/supabase'
+import { clearMediaThumbnailCache } from '../utils'
 
 // ============================================
 // Auth Context
@@ -21,6 +22,7 @@ export function AuthProvider({ children }) {
     // Listen for auth state changes
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       setUser(session?.user ?? null)
+      if (event === 'SIGNED_OUT') clearMediaThumbnailCache().catch(() => {})
       if (event === 'PASSWORD_RECOVERY') {
         sessionStorage.setItem('password-recovery', 'true')
         setRecoveryMode(true)
