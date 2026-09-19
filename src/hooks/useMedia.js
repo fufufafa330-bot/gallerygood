@@ -1,8 +1,14 @@
 import { useState, useCallback } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from './useAuth'
+import { getCachedThumbnail } from '../utils'
 
 const BUCKET = 'user_media'
+const signedUrlCache = new Map()
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('mygallery:media-cache-cleared', () => signedUrlCache.clear())
+}
 
 // ============================================
 // useMedia Hook
@@ -80,7 +86,7 @@ export function useMedia() {
     const { error: uploadError } = await supabase.storage
       .from(BUCKET)
       .upload(storagePath, file, {
-        cacheControl: '3600',
+        cacheControl: '10800',
         upsert: false,
       })
     if (uploadError) throw uploadError
@@ -148,14 +154,31 @@ export function useMedia() {
     return data
   }, [user])
 
-  /** Generate a fresh signed URL for a stored file path */
-  const getSignedUrl = useCallback(async (filePath, expiresIn = 3600) => {
+  /** Reuse signed URLs so remounting a media card does not create a new URL. */
+  const getSignedUrl = useCallback(async (filePath, expiresIn = 3 * 60 * 60, options = {}) => {
+    const cacheKey = `${filePath}:${JSON.stringify(options)}`
+    const cached = signedUrlCache.get(cacheKey)
+    if (cached && cached.expiresAt > Date.now()) return cached.url
+
     const { data, error } = await supabase.storage
       .from(BUCKET)
-      .createSignedUrl(filePath, expiresIn)
+      .createSignedUrl(filePath, expiresIn, options)
     if (error) throw error
+    signedUrlCache.set(cacheKey, { url: data.signedUrl, expiresAt: Date.now() + (expiresIn - 60) * 1000 })
     return data.signedUrl
   }, [])
+
+  const getMediaPreview = useCallback(async item => {
+    const mediaUrl = await getSignedUrl(item.file_url)
+    const transform = item.media_type === 'image'
+      ? { transform: { width: 640, height: 640, resize: 'contain', quality: 75 } }
+      : {}
+    const thumbnailSourceUrl = item.media_type === 'image'
+      ? await getSignedUrl(item.file_url, 3 * 60 * 60, transform)
+      : mediaUrl
+    const previewUrl = await getCachedThumbnail(item.file_url, item.media_type, thumbnailSourceUrl)
+    return { mediaUrl, previewUrl }
+  }, [getSignedUrl])
 
   return {
     mediaItems,
@@ -168,5 +191,6 @@ export function useMedia() {
     deleteMedia,
     assignToAlbum,
     getSignedUrl,
+    getMediaPreview,
   }
 }
