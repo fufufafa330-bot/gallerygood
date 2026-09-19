@@ -7,7 +7,7 @@ import Lightbox from './Lightbox'
 import { useMedia } from '../hooks/useMedia'
 import { useAlbums } from '../hooks/useAlbums'
 
-function MediaGrid({ items, albums, getSignedUrl, onDelete, onOpen, onAssign }) {
+function MediaGrid({ items, albums, getMediaPreview, onDelete, onOpen, onAssign }) {
   if (!items.length) {
     return (
       <div className="empty-state">
@@ -25,7 +25,7 @@ function MediaGrid({ items, albums, getSignedUrl, onDelete, onOpen, onAssign }) 
           key={item.id}
           item={item}
           albums={albums}
-          getSignedUrl={getSignedUrl}
+          getMediaPreview={getMediaPreview}
           onDelete={onDelete}
           onOpen={onOpen}
           onAssign={onAssign}
