@@ -45,6 +45,7 @@ export default function MediaPage({ videosOnly = false, albumId = null }) {
     deleteMedia,
     assignToAlbum,
     getSignedUrl,
+    getMediaPreview,
   } = useMedia()
   const { albums, fetchAlbums } = useAlbums()
   const [uploadOpen, setUploadOpen] = useState(false)
@@ -110,7 +111,7 @@ export default function MediaPage({ videosOnly = false, albumId = null }) {
           <MediaGrid
             items={mediaItems}
             albums={albums}
-            getSignedUrl={getSignedUrl}
+            getMediaPreview={getMediaPreview}
             onDelete={remove}
             onOpen={setLightbox}
             onAssign={assign}
